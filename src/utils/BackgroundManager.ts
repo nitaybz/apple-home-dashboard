@@ -200,7 +200,18 @@ export class BackgroundManager {
     const styleElement = document.createElement('style');
     styleElement.id = 'apple-home-body-background';
     
+    // Home Assistant 2026.11+ (home-assistant/frontend#54801) puts every panel
+    // in its own layer with an opaque backdrop (--ha-panel-background), and the
+    // view backdrop (--lovelace-background, set by themes like Frosted Glass)
+    // now sits inside that layer too. Both hide body::after. Make them
+    // see-through while the dashboard is shown; the style tag is removed when
+    // leaving, so other panels keep theirs. !important so it also beats a theme
+    // that sets the variables inline on <html>.
     styleElement.textContent = `
+      html {
+        --ha-panel-background: transparent !important;
+        --lovelace-background: transparent !important;
+      }
       body::after {
         content: "";
         position: fixed;
